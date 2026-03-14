@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Journiv Stats</title>
+    <!-- Include CDN for JSZip and Chart.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""
+    />
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+    ></script>
+    <link rel="stylesheet" href="css/style.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="header-content">
+        <h1>Journiv Stats</h1>
+        <div class="privacy-badge">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          </svg>
+          <span
+            >100% Local Processing. Your data never leaves your device.</span
+          >
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Upload Section -->
+      <section id="upload-section" class="card fade-in">
+        <h2>Welcome to Journiv Stats</h2>
+        <p>
+          Visualize your journal data securely. Select your Journiv export ZIP
+          file to begin.
+        </p>
+        <div class="drop-zone" id="drop-zone">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="48"
+            height="48"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="upload-icon"
+          >
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
+          </svg>
+          <p>Drag and drop your Journiv ZIP export here</p>
+          <p class="drop-zone-or">or</p>
+          <label for="zip-input" class="btn btn-primary">Select File</label>
+          <input
+            type="file"
+            id="zip-input"
+            accept=".zip"
+            class="hidden-input"
+          />
+        </div>
+        <div id="loading-indicator" class="hidden">
+          <div class="spinner"></div>
+          <p id="loading-text">Parsing your data...</p>
+        </div>
+      </section>
+
+      <!-- Dashboard Section (Hidden by default) -->
+      <section id="dashboard-section" class="hidden fade-in">
+        <!-- Global Controls -->
+        <div class="controls card">
+          <div class="control-group">
+            <label for="period-select">Time Period</label>
+            <select id="period-select">
+              <option value="all-time">All Time</option>
+              <option value="year">Specific Year</option>
+              <option value="month">Specific Month</option>
+            </select>
+          </div>
+
+          <div class="control-group hidden" id="year-select-group">
+            <label for="year-select">Year</label>
+            <select id="year-select"></select>
+          </div>
+
+          <div class="control-group hidden" id="month-select-group">
+            <label for="month-select">Month</label>
+            <select id="month-select"></select>
+          </div>
+        </div>
+
+        <!-- Overview Stats Cards -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <h3>Total Entries</h3>
+            <div class="stat-value" id="stat-entries">0</div>
+          </div>
+          <div class="stat-card">
+            <h3>Total Words</h3>
+            <div class="stat-value" id="stat-words">0</div>
+          </div>
+          <div class="stat-card">
+            <h3>Total Media</h3>
+            <div class="stat-value" id="stat-media">0</div>
+          </div>
+          <div class="stat-card">
+            <h3>Most Words in a Day</h3>
+            <div class="stat-value" id="stat-best-day-words">0</div>
+            <div class="stat-subtitle" id="stat-best-day-date">-</div>
+          </div>
+        </div>
+
+        <!-- Charts Grid -->
+        <div class="charts-grid">
+          <!-- Timeline Chart (Words/Entries over time) -->
+          <div class="chart-container card chart-wide">
+            <h3>Activity Timeline</h3>
+            <div class="canvas-wrapper">
+              <canvas id="timelineChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Mood Distribution Chart -->
+          <div class="chart-container card">
+            <h3>Mood Distribution</h3>
+            <div class="canvas-wrapper">
+              <canvas id="moodChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Activities Distribution Chart -->
+          <div class="chart-container card">
+            <h3>Activity Breakdown</h3>
+            <div class="canvas-wrapper">
+              <canvas id="activitiesChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Content Proportion Chart -->
+          <div class="chart-container card">
+            <h3>Content Proportions</h3>
+            <div class="canvas-wrapper">
+              <canvas id="proportionChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Average Mood over Time -->
+          <div class="chart-container card chart-wide">
+            <h3>Average Mood</h3>
+            <div class="canvas-wrapper">
+              <canvas id="averageMoodChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Locational Map -->
+          <div
+            class="chart-container card chart-wide"
+            id="map-container-wrapper"
+          >
+            <h3>Your Journeys</h3>
+            <div
+              id="map-container"
+              style="
+                height: 400px;
+                width: 100%;
+                border-radius: var(--radius-md);
+                z-index: 1;
+              "
+            ></div>
+
+            <div
+              class="map-controls hidden"
+              id="map-controls"
+              style="
+                margin-top: 1rem;
+                display: flex;
+                gap: 1rem;
+                align-items: center;
+                justify-content: center;
+              "
+            >
+              <button
+                id="btn-map-prev"
+                class="btn"
+                style="
+                  background: var(--bg-color);
+                  border: 1px solid var(--border-color);
+                "
+              >
+                &larr; Previous
+              </button>
+              <div
+                id="map-step-info"
+                style="font-weight: 500; font-size: 0.875rem"
+              >
+                -
+              </div>
+              <button id="btn-map-next" class="btn btn-primary">
+                Next Destination &rarr;
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- App Module Entry Point -->
+    <script type="module" src="js/main.js"></script>
+  </body>
+</html>
