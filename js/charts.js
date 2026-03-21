@@ -91,8 +91,8 @@ function renderMoodChart(data) {
   const labels = Object.keys(data.moods);
   const moodCounts = labels.map((l) => data.moods[l]);
 
-  // Attempt graceful colors based on general sentiment
-  const defaultColors = ["#10b981", "#3b82f6", "#f59e0b", "#ef4444", "#8b5cf6"];
+  // Consistent Colors
+  const bgColors = labels.map(l => data.moodColors[l] || "#8b5cf6");
 
   chartInstances.mood = new Chart(ctx, {
     type: "doughnut",
@@ -101,7 +101,7 @@ function renderMoodChart(data) {
       datasets: [
         {
           data: moodCounts,
-          backgroundColor: defaultColors.slice(0, labels.length),
+          backgroundColor: bgColors,
         },
       ],
     },
@@ -290,16 +290,22 @@ function renderMoodActivityChart(data) {
     const topActivities = Object.keys(data.activities).sort((a,b) => data.activities[b] - data.activities[a]).slice(0, 8);
     const moods = Object.keys(data.moodActivity);
 
-    // Default colors for moods mapping roughly to sentiment colors if possible, or random
-    const defaultColors = ["rgba(16, 185, 129, 0.5)", "rgba(59, 130, 246, 0.5)", "rgba(245, 158, 11, 0.5)", "rgba(239, 68, 68, 0.5)", "rgba(139, 92, 246, 0.5)"];
+    // Provide some alpha transparency to the background color for Radar overlaps
+    function hexToRgba(hex, alpha) {
+        let r = parseInt(hex.slice(1, 3), 16),
+            g = parseInt(hex.slice(3, 5), 16),
+            b = parseInt(hex.slice(5, 7), 16);
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
 
-    const datasets = moods.map((mood, idx) => {
+    const datasets = moods.map((mood) => {
+        const hexColor = data.moodColors[mood] || "#8b5cf6";
         const dataPoints = topActivities.map(act => data.moodActivity[mood][act] || 0);
         return {
             label: mood,
             data: dataPoints,
-            backgroundColor: defaultColors[idx % defaultColors.length],
-            borderColor: defaultColors[idx % defaultColors.length].replace("0.5", "1"),
+            backgroundColor: hexToRgba(hexColor, 0.4),
+            borderColor: hexColor,
             fill: true
         };
     });
@@ -327,7 +333,7 @@ function renderVolumeMoodChart(data) {
         return mData.entries > 0 ? Math.round(mData.words / mData.entries) : 0;
     });
 
-    const defaultColors = ["#10b981", "#3b82f6", "#f59e0b", "#ef4444", "#8b5cf6"];
+    const bgColors = moods.map(m => data.moodColors[m] || "#8b5cf6");
 
     chartInstances.volumeMood = new Chart(ctx, {
         type: 'bar',
@@ -336,7 +342,7 @@ function renderVolumeMoodChart(data) {
             datasets: [{
                 label: "Average Words per Entry",
                 data: avgWords,
-                backgroundColor: defaultColors.slice(0, moods.length),
+                backgroundColor: bgColors,
                 borderRadius: 4
             }]
         },

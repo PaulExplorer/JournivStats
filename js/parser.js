@@ -40,7 +40,21 @@ export function processData(rawData, filters = {}) {
     moodActivity: {}, // { moodName: { activityName: count } }
     volumeMood: {},   // { moodName: { words: 0, entries: 0 } }
     topLocations: {}, // { locationName: count }
+    moodColors: {}    // { "Awesome": "#10b981" }
   };
+
+  // Build a consistent color dictionary for moods based on score (1-5)
+  const scoreColors = {
+      1: "#fca5a5", // Bad (Red)
+      2: "#fcd34d", // Meh (Yellow)
+      3: "#93c5fd", // Okay (Blue-ish)
+      4: "#6ee7b7", // Good (Light Green)
+      5: "#10b981", // Awesome (Green)
+  };
+
+  (rawData.mood_definitions || []).forEach(m => {
+      processed.moodColors[m.name] = scoreColors[m.score] || "#8b5cf6"; // Default purple fallback
+  });
 
   let moments = rawData.moments || [];
 
