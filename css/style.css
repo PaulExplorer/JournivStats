@@ -331,3 +331,53 @@ canvas {
     grid-template-columns: 1fr;
   }
 }
+
+/* Mood Calendar (GitHub Style) */
+.mood-calendar-grid {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  padding-bottom: 1rem;
+  align-items: flex-start;
+}
+
+.calendar-week {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.calendar-day {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background-color: #ebedf0;
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+
+.calendar-day:hover {
+  transform: scale(1.2);
+  z-index: 10;
+}
+
+/* Default Sentiment Colors Mapping based roughly on 1-5 score */
+.calendar-day[data-level="1"] { background-color: #fca5a5; }
+.calendar-day[data-level="2"] { background-color: #fcd34d; }
+.calendar-day[data-level="3"] { background-color: #93c5fd; }
+.calendar-day[data-level="4"] { background-color: #6ee7b7; }
+.calendar-day[data-level="5"] { background-color: #10b981; }
+
+.calendar-tooltip {
+  position: absolute;
+  background-color: rgba(17, 24, 39, 0.9);
+  color: #f9fafb;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-md);
+  font-size: 0.75rem;
+  font-weight: 500;
+  pointer-events: none;
+  z-index: 100;
+  white-space: nowrap;
+  box-shadow: var(--shadow-md);
+}

@@ -199,4 +199,83 @@ function updateView() {
   // Update Charts
   updateAllCharts(processed);
   updateMap(processed);
+  
+  // Render Github-style Mood Calendar
+  renderMoodCalendar(processed);
+}
+
+function renderMoodCalendar(data) {
+  const container = document.getElementById("mood-calendar");
+  const tooltip = document.getElementById("mood-calendar-tooltip");
+  
+  if (!container || !tooltip) return;
+  container.innerHTML = "";
+  
+  const dates = Object.keys(data.timeline).sort();
+  if (dates.length === 0) return;
+  
+  const firstDate = new Date(dates[0]);
+  const lastDate = new Date(dates[dates.length - 1]);
+  
+  // Back up to the nearest Sunday for the first column
+  const startDate = new Date(firstDate);
+  startDate.setDate(startDate.getDate() - startDate.getDay());
+  
+  // Forward to the nearest Saturday for the last column
+  const endDate = new Date(lastDate);
+  if (endDate.getDay() !== 6) {
+    endDate.setDate(endDate.getDate() + (6 - endDate.getDay()));
+  }
+  
+  let current = new Date(startDate);
+  let currentWeekDiv = null;
+
+  while (current <= endDate) {
+    if (current.getDay() === 0) {
+      currentWeekDiv = document.createElement("div");
+      currentWeekDiv.className = "calendar-week";
+      container.appendChild(currentWeekDiv);
+    }
+
+    const dateStr = current.toISOString().split("T")[0];
+    const dayData = data.timeline[dateStr];
+    
+    const dayDiv = document.createElement("div");
+    dayDiv.className = "calendar-day";
+    
+    if (dayData && dayData.moodCount > 0) {
+      const avgScore = Math.round(dayData.moodScoreSum / dayData.moodCount);
+      dayDiv.setAttribute("data-level", avgScore);
+      
+      dayDiv.addEventListener("mouseenter", () => {
+        tooltip.innerHTML = `<strong>${dateStr}</strong><br/>Entries: ${dayData.entries}<br/>Avg Mood: ${avgScore}/5`;
+        positionTooltip(dayDiv, tooltip);
+      });
+    } else {
+      dayDiv.addEventListener("mouseenter", () => {
+        tooltip.innerHTML = `<strong>${dateStr}</strong><br/>No entries`;
+        positionTooltip(dayDiv, tooltip);
+      });
+    }
+
+    dayDiv.addEventListener("mouseleave", () => {
+      tooltip.classList.add("hidden");
+    });
+
+    if (currentWeekDiv) {
+      currentWeekDiv.appendChild(dayDiv);
+    }
+    
+    current.setDate(current.getDate() + 1);
+  }
+}
+
+function positionTooltip(targetEl, tooltipEl) {
+    tooltipEl.classList.remove("hidden");
+    const rect = targetEl.getBoundingClientRect();
+    const wrapperRect = document.getElementById("mood-calendar-wrapper").getBoundingClientRect();
+    
+    tooltipEl.style.left = (rect.left - wrapperRect.left + (rect.width / 2)) + "px";
+    tooltipEl.style.top = (rect.top - wrapperRect.top - tooltipEl.offsetHeight - 8) + "px";
+    tooltipEl.style.transform = "translateX(-50%)";
 }

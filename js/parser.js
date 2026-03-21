@@ -36,6 +36,10 @@ export function processData(rawData, filters = {}) {
     moods: {}, // { "Awesome": 5 }
     activities: {}, // { "Exercise": 2 }
     locations: [], // Array of { date, lat, lng, name, mood }
+    dayOfWeek: { 0: { entries: 0, words: 0 }, 1: { entries: 0, words: 0 }, 2: { entries: 0, words: 0 }, 3: { entries: 0, words: 0 }, 4: { entries: 0, words: 0 }, 5: { entries: 0, words: 0 }, 6: { entries: 0, words: 0 } },
+    moodActivity: {}, // { moodName: { activityName: count } }
+    volumeMood: {},   // { moodName: { words: 0, entries: 0 } }
+    topLocations: {}, // { locationName: count }
   };
 
   let moments = rawData.moments || [];
@@ -81,6 +85,11 @@ export function processData(rawData, filters = {}) {
       processed.bestDay.date = dateStr;
     }
 
+    // Day of Week tracking
+    const dayIndex = dateObj.getDay(); // 0 is Sunday, 6 is Saturday
+    processed.dayOfWeek[dayIndex].entries += 1;
+    processed.dayOfWeek[dayIndex].words += wordCount;
+
     // Timeline aggregation
     if (!processed.timeline[dateStr]) {
       processed.timeline[dateStr] = {
@@ -100,6 +109,8 @@ export function processData(rawData, filters = {}) {
 
     // Process Mood & Activities
     const moodName = moment.primary_mood_name;
+    const moodActivities = moment.mood_activity || [];
+
     if (moodName) {
       processed.moods[moodName] = (processed.moods[moodName] || 0) + 1;
 
@@ -111,10 +122,27 @@ export function processData(rawData, filters = {}) {
         processed.timeline[dateStr].moodScoreSum += moodDef.score;
         processed.timeline[dateStr].moodCount += 1;
       }
+
+      // Volume vs Mood correlation
+      if (!processed.volumeMood[moodName]) {
+          processed.volumeMood[moodName] = { words: 0, entries: 0 };
+      }
+      processed.volumeMood[moodName].words += wordCount;
+      processed.volumeMood[moodName].entries += 1;
+
+      // Mood vs Activity correlation
+      if (!processed.moodActivity[moodName]) {
+          processed.moodActivity[moodName] = {};
+      }
+      moodActivities.forEach((ma) => {
+          if (ma.activity_name) {
+              processed.moodActivity[moodName][ma.activity_name] = 
+                  (processed.moodActivity[moodName][ma.activity_name] || 0) + 1;
+          }
+      });
     }
 
-    // Process Activities
-    const moodActivities = moment.mood_activity || [];
+    // Process General Activities (Independent of mood mapping above)
     moodActivities.forEach((ma) => {
       if (ma.activity_name) {
         processed.activities[ma.activity_name] =
@@ -131,6 +159,10 @@ export function processData(rawData, filters = {}) {
       lat = moment.location_json.latitude || lat;
       lng = moment.location_json.longitude || lng;
       locName = moment.location_json.name || moment.location_json.locality;
+    }
+
+    if (locName) {
+        processed.topLocations[locName] = (processed.topLocations[locName] || 0) + 1;
     }
 
     // We store the raw entries first. Will forward-fill missing locations afterwards as requested by the user.

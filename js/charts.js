@@ -14,6 +14,12 @@ export function updateAllCharts(data) {
   renderActivitiesChart(data);
   renderProportionChart(data);
   renderAverageMoodChart(data);
+
+  // Advanced Visualizations
+  renderDayOfWeekChart(data);
+  renderTopLocationsChart(data);
+  renderMoodActivityChart(data);
+  renderVolumeMoodChart(data);
 }
 
 function renderTimelineChart(data) {
@@ -210,4 +216,134 @@ function renderAverageMoodChart(data) {
       },
     },
   });
+}
+
+function renderDayOfWeekChart(data) {
+    const ctx = document.getElementById("dayOfWeekChart").getContext("2d");
+    if (chartInstances.dayOfWeek) chartInstances.dayOfWeek.destroy();
+
+    const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    const entries = days.map((_, i) => data.dayOfWeek[i].entries);
+    const words = days.map((_, i) => data.dayOfWeek[i].words);
+
+    chartInstances.dayOfWeek = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: days,
+            datasets: [
+                {
+                    label: "Entries",
+                    data: entries,
+                    backgroundColor: "rgba(16, 185, 129, 0.7)",
+                    yAxisID: 'y'
+                },
+                {
+                    label: "Words",
+                    data: words,
+                    backgroundColor: "rgba(59, 130, 246, 0.7)",
+                    yAxisID: 'y1'
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: { type: 'linear', position: 'left', title: {display: true, text: "Entries"} },
+                y1: { type: 'linear', position: 'right', title: {display: true, text: "Words"}, grid: {drawOnChartArea: false} }
+            }
+        }
+    });
+}
+
+function renderTopLocationsChart(data) {
+    const ctx = document.getElementById("topLocationsChart").getContext("2d");
+    if (chartInstances.topLocations) chartInstances.topLocations.destroy();
+
+    // Sort locations by count
+    const sortedLocs = Object.keys(data.topLocations).sort((a, b) => data.topLocations[b] - data.topLocations[a]).slice(0, 10);
+    const counts = sortedLocs.map(l => data.topLocations[l]);
+
+    chartInstances.topLocations = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: sortedLocs,
+            datasets: [{
+                label: "Visits/Entries",
+                data: counts,
+                backgroundColor: "#8b5cf6",
+                borderRadius: 4
+            }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false, indexAxis: 'y',
+            plugins: { legend: { display: false } }
+        }
+    });
+}
+
+function renderMoodActivityChart(data) {
+    const ctx = document.getElementById("moodActivityChart").getContext("2d");
+    if (chartInstances.moodActivity) chartInstances.moodActivity.destroy();
+
+    // Find top 8 overall activities to put on the radar axes to avoid clutter
+    const topActivities = Object.keys(data.activities).sort((a,b) => data.activities[b] - data.activities[a]).slice(0, 8);
+    const moods = Object.keys(data.moodActivity);
+
+    // Default colors for moods mapping roughly to sentiment colors if possible, or random
+    const defaultColors = ["rgba(16, 185, 129, 0.5)", "rgba(59, 130, 246, 0.5)", "rgba(245, 158, 11, 0.5)", "rgba(239, 68, 68, 0.5)", "rgba(139, 92, 246, 0.5)"];
+
+    const datasets = moods.map((mood, idx) => {
+        const dataPoints = topActivities.map(act => data.moodActivity[mood][act] || 0);
+        return {
+            label: mood,
+            data: dataPoints,
+            backgroundColor: defaultColors[idx % defaultColors.length],
+            borderColor: defaultColors[idx % defaultColors.length].replace("0.5", "1"),
+            fill: true
+        };
+    });
+
+    chartInstances.moodActivity = new Chart(ctx, {
+        type: 'radar',
+        data: {
+            labels: topActivities,
+            datasets: datasets
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            scales: { r: { ticks: { stepSize: 1 } } }
+        }
+    });
+}
+
+function renderVolumeMoodChart(data) {
+    const ctx = document.getElementById("volumeMoodChart").getContext("2d");
+    if (chartInstances.volumeMood) chartInstances.volumeMood.destroy();
+
+    const moods = Object.keys(data.volumeMood);
+    const avgWords = moods.map(m => {
+        const mData = data.volumeMood[m];
+        return mData.entries > 0 ? Math.round(mData.words / mData.entries) : 0;
+    });
+
+    const defaultColors = ["#10b981", "#3b82f6", "#f59e0b", "#ef4444", "#8b5cf6"];
+
+    chartInstances.volumeMood = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: moods,
+            datasets: [{
+                label: "Average Words per Entry",
+                data: avgWords,
+                backgroundColor: defaultColors.slice(0, moods.length),
+                borderRadius: 4
+            }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { title: { display: true, text: "Avg Word Count" } } }
+        }
+    });
 }
