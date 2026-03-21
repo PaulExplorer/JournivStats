@@ -86,6 +86,7 @@ body {
   box-shadow: var(--shadow-md);
   padding: 2rem;
   margin-bottom: 2rem;
+  min-width: 0;
 }
 
 /* Upload Section */
@@ -291,6 +292,7 @@ select {
   position: relative;
   height: 300px;
   width: 100%;
+  min-width: 0;
 }
 
 .chart-wide .canvas-wrapper {
@@ -329,6 +331,10 @@ canvas {
 
   .charts-grid {
     grid-template-columns: 1fr;
+  }
+  
+  .card {
+    padding: 1rem;
   }
 }
 
