@@ -170,3 +170,12 @@ function updateMapTrackerUI() {
   document.getElementById("btn-map-next").disabled =
     currentStepIndex === currentMapData.length - 1;
 }
+
+export function triggerMapResize() {
+  if (mapInstance) {
+    // Timeout gives browser time to render display:block before calculating size
+    setTimeout(() => {
+        mapInstance.invalidateSize();
+    }, 100);
+  }
+}

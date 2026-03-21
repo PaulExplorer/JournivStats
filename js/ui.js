@@ -1,7 +1,7 @@
 // js/ui.js
 import { parseZip, processData } from "./parser.js";
 import { updateAllCharts } from "./charts.js";
-import { initMap, updateMap, nextMapStep, prevMapStep } from "./map.js";
+import { initMap, updateMap, nextMapStep, prevMapStep, triggerMapResize } from "./map.js";
 
 let rawAppData = null; // Store full unparsed json
 let allTimeMode = "all-time";
@@ -91,6 +91,9 @@ function toggleLoading(isLoading) {
 function showDashboard() {
   document.getElementById("upload-section").classList.add("hidden");
   document.getElementById("dashboard-section").classList.remove("hidden");
+  
+  // Inform Leaflet that its container is now visible so it can fetch missing tiles
+  triggerMapResize();
 }
 
 function setupDashboardControls(rawData) {
