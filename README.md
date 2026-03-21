@@ -7,10 +7,12 @@ The application runs entirely in the browser. No data is sent to external server
 ## Features
 
 - **100% Local Processing**: All data parsing and visualization happens locally in your web browser.
-- **Mood Tracking**: Visualize mood trends and average mood scores over different time periods.
-- **Locational Mapping**: View your geographic journey on an interactive map, plotting entry locations chronologically.
-- **Writing Statistics**: Track word counts, total entries, and identify your most productive writing days.
-- **Activity & Content Analysis**: View breakdowns of activities and the proportion of entries containing media.
+- **Geographic Journey Map**: View your geographic journey on an interactive map, plotting chronological entry locations.
+- **Mood Calendar (Heatmap)**: A GitHub-style daily calendar displaying your overall mood across the year.
+- **Writing Habits & Stats**: Track words written, day-of-the-week writing habits, total entries, and top productive days.
+- **Mood Analytics**: Visualize mood trends, average mood scores, and correlations between your mood and writing volume.
+- **Activity Breakdown**: Radar charts and statistics showing which activities define your good vs bad days.
+- **Top Locations**: Discover your top 10 most frequented places where you write.
 - **Time Filtering**: Filter your statistics by "All Time", specific years, or specific months.
 
 ## Usage
