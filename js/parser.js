@@ -87,17 +87,11 @@ export function processData(rawData, filters = {}) {
     const wordCount = countWords(text);
     processed.totalWords += wordCount;
 
-    // Best words in a day logic
+    // Best effort extraction of date for other tracking
     const dateObj = moment.logged_date_tz
       ? new Date(moment.logged_date_tz)
       : new Date(moment.logged_at_utc || moment.created_at);
     const dateStr = dateObj.toISOString().split("T")[0];
-
-    if (wordCount > processed.bestDay.words) {
-      processed.bestDay.words = wordCount;
-      // Best effort extraction of date
-      processed.bestDay.date = dateStr;
-    }
 
     // Day of Week tracking
     const dayIndex = dateObj.getDay(); // 0 is Sunday, 6 is Saturday
@@ -188,6 +182,14 @@ export function processData(rawData, filters = {}) {
       name: locName,
       mood: moodName,
     });
+  });
+
+  // Calculate best day words from aggregated daily totals
+  Object.entries(processed.timeline).forEach(([date, dayData]) => {
+    if (dayData.words > processed.bestDay.words) {
+      processed.bestDay.words = dayData.words;
+      processed.bestDay.date = date;
+    }
   });
 
   // Sort locations by date to properly draw lines and fill missing gaps
